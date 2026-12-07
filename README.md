@@ -16,10 +16,11 @@ Small warehouses or stock rooms that already run Warehouse-inventory-api and wan
 - **Count in progress**: kept in `localStorage`, so a reload or a locked phone does not lose it. Quantities can be edited by hand.
 - **Sync**: each finished count becomes `PUT /api/v1/inventory/{id}` with `{"on_hand": <counted>}`. A count replaces the stored quantity; it does not add to it.
 - **Errors**: if the network is down or the server returns 5xx, 408 or 429, syncing stops and the rest of the queue is tried later (on the `online` event or with "Sync now"). If the server rejects a count (unknown SKU, SKU without an inventory row, other 4xx), that count stays in the queue marked as rejected until someone retries or drops it.
+- **Offline and install**: the production build has a web app manifest and a service worker (`public/sw.js`). After one visit with signal, the app opens with no connection, and phones offer "Add to Home screen" / "Install". The worker caches only the built files, listed at build time by `build/precache.ts`; API requests are never cached, so stock levels and the key never end up in the cache. When a new build is deployed, the app shows "A new version is ready" and switches only when you press Reload (the count and the queue are kept). The dev server does not register the worker.
 
 ## Stack
 
-Vite, TypeScript without a framework, Vitest with jsdom, Playwright for one end-to-end smoke test. One runtime dependency: `@zxing/browser`.
+Vite, TypeScript without a framework, Vitest with jsdom, Playwright for the end-to-end tests. One runtime dependency: `@zxing/browser`.
 
 ## Run
 
@@ -51,7 +52,7 @@ npm run test:e2e  # browser smoke test (first time: npx playwright install chrom
 npm run build     # type check and production build
 ```
 
-The smoke test starts a small mock of Warehouse-inventory-api on port 18080 (`e2e/mock-api.ts`), runs the Vite dev server against it, counts a few codes on a phone-sized screen, finishes the count and checks the `PUT` requests and the `X-API-Key` header that reached the mock.
+The smoke test starts a small mock of Warehouse-inventory-api on port 18080 (`e2e/mock-api.ts`), runs the Vite dev server against it, counts a few codes on a phone-sized screen, finishes the count and checks the `PUT` requests and the `X-API-Key` header that reached the mock. The offline test (`e2e/offline.spec.ts`) builds the app, serves it with `vite preview` on port 4173, checks that Chromium finds nothing missing for install, then reloads with the network off and keeps counting, and checks that no `/api` response is in the cache.
 
 See [ROADMAP.md](ROADMAP.md) for planned work and [CONTRIBUTING.md](CONTRIBUTING.md) for how to send a change.
 

@@ -4,11 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Stock count</title>
+    <meta name="theme-color" content="#0f766e" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <main>
       <h1>Stock count</h1>
+      <p id="update" role="status" hidden>
+        A new version is ready. Your count and the sync queue are saved.
+        <button type="button">Reload</button>
+      </p>
 
       <details id="settings-box">
         <summary>Server settings</summary>
