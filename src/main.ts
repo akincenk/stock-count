@@ -2,6 +2,7 @@ import { loadCatalog, type Catalog, type Settings } from "./api";
 import { CountSession, normalizeCode, parseQuantity } from "./count";
 import { CountQueue } from "./queue";
 import { startScanner } from "./scanner";
+import { registerServiceWorker } from "./sw-update";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const SETTINGS_KEY = "stock-count.settings";
@@ -176,3 +177,4 @@ window.addEventListener("online", sync);
 renderCount();
 renderQueue();
 refreshCatalog();
+if ("serviceWorker" in navigator && import.meta.env.PROD) registerServiceWorker($("update"));
