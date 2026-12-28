@@ -58,3 +58,56 @@ test("a code over 64 characters is refused with a message, not cut and counted (
   await expect(page.locator("#scan-status")).toHaveText("Empty code, not counted.");
   await expect(page.locator("#count-rows tr")).toHaveCount(0);
 });
+
+test("the catalog error goes away once the key is fixed (#19)", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("API key").fill("wrong");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator("#catalog-status")).toHaveText("Could not load SKUs: 401 Invalid or missing API key");
+  await page.getByText("Server settings").click();
+  await page.getByLabel("API key").fill(API_KEY);
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator("#catalog-status")).toHaveText("");
+});
+
+test("finishing offline says the count is saved, and it is sent when the connection is back (#35)", async ({ page, context }) => {
+  page.on("dialog", (d) => d.accept());
+  await page.goto("/");
+  await page.getByLabel("API key").fill(API_KEY);
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator("#catalog-status")).toContainText("Could not load SKUs");
+  await page.getByLabel("SKU code").fill("A12-001");
+  await page.getByLabel("SKU code").press("Enter");
+  await page.getByRole("button", { name: "Finish count" }).click();
+  await expect(page.locator("#sync-status")).toHaveText(
+    "Saved 1 SKU(s) on this phone. Sent when the connection is back, or press Sync now.",
+  );
+  await context.setOffline(false);
+  await expect(page.locator("#sync-status")).toHaveText("Sent 1, rejected 0.");
+  await expect(page.locator("#catalog-status")).toHaveText("");
+});
+
+test("a 64 character code wraps and the page stays inside the screen (#20)", async ({ page }) => {
+  page.on("dialog", (d) => d.accept());
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/");
+  for (const c of ["W".repeat(64), "A12-001"]) {
+    await page.getByLabel("SKU code").fill(c);
+    await page.getByLabel("SKU code").press("Enter");
+  }
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(await overflow()).toBe(0);
+  // On a common phone width a short code still fits on one line.
+  await page.setViewportSize({ width: 412, height: 640 });
+  const lines = await page.getByRole("cell", { name: "A12-001", exact: true }).evaluate((td) => {
+    const range = document.createRange();
+    range.selectNodeContents(td);
+    return range.getClientRects().length;
+  });
+  expect(lines).toBe(1);
+  await page.getByRole("button", { name: "Finish count" }).click();
+  await expect(page.locator("#queue li")).toHaveCount(2);
+  await page.setViewportSize({ width: 320, height: 640 });
+  expect(await overflow()).toBe(0);
+});
