@@ -95,9 +95,10 @@ async function refreshCatalog(): Promise<void> {
   if (!s) return;
   try {
     catalog = await loadCatalog(s);
+    $("catalog-status").textContent = "";
     renderCount();
   } catch (e) {
-    $("sync-status").textContent = `Could not load SKUs: ${(e as Error).message}`;
+    $("catalog-status").textContent = `Could not load SKUs: ${(e as Error).message}`;
   }
 }
 
@@ -164,15 +165,20 @@ $("camera").addEventListener("click", async () => {
 $("finish").addEventListener("click", () => {
   if (session.counts.size === 0) return;
   if (!confirm(`Queue ${session.counts.size} counted SKU(s) for sync and start a new count?`)) return;
+  const n = session.counts.size;
   queue.add(session.counts);
   session.clear();
   renderCount();
   renderQueue();
   if (navigator.onLine) sync();
+  else $("sync-status").textContent = `Saved ${n} SKU(s) on this phone. Sent when the connection is back, or press Sync now.`;
 });
 
 $("sync").addEventListener("click", sync);
-window.addEventListener("online", sync);
+window.addEventListener("online", () => {
+  refreshCatalog();
+  sync();
+});
 
 renderCount();
 renderQueue();
