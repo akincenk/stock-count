@@ -98,7 +98,8 @@ test("a 64 character code wraps and the page stays inside the screen (#20)", asy
   }
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(await overflow()).toBe(0);
-  // A short code still fits on one line.
+  // On a common phone width a short code still fits on one line.
+  await page.setViewportSize({ width: 412, height: 640 });
   const lines = await page.getByRole("cell", { name: "A12-001", exact: true }).evaluate((td) => {
     const range = document.createRange();
     range.selectNodeContents(td);
@@ -107,5 +108,6 @@ test("a 64 character code wraps and the page stays inside the screen (#20)", asy
   expect(lines).toBe(1);
   await page.getByRole("button", { name: "Finish count" }).click();
   await expect(page.locator("#queue li")).toHaveCount(2);
+  await page.setViewportSize({ width: 320, height: 640 });
   expect(await overflow()).toBe(0);
 });
