@@ -8,7 +8,7 @@ input { font: inherit; padding: 0.5rem; width: 100%; min-height: 44px; }
 summary { padding: 0.6rem 0; min-height: 44px; }
 td input { width: 4rem; }
 .check { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; }
-.check input { width: 44px; }
+.check input { width: 1.5rem; min-height: 1.5rem; }
 button { font: inherit; padding: 0.6rem 1rem; min-height: 44px; margin: 0.25rem 0; }
 td button { padding: 0.6rem 0.5rem; }
 video { width: 100%; max-height: 40vh; background: #000; }

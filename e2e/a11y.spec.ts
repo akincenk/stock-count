@@ -16,7 +16,7 @@ async function expectAccessible(page: Page) {
   // Gloves and a phone in one hand: every control is at least 44 x 44 CSS pixels.
   const small = await page.locator("button:visible, input:visible, summary:visible").evaluateAll((els) =>
     els
-      .map((e) => ({ name: e.getAttribute("aria-label") || e.textContent || e.getAttribute("name"), box: e.getBoundingClientRect() }))
+      .map((e) => ({ name: e.getAttribute("aria-label") || e.textContent || e.getAttribute("name"), box: (e.matches("[type=checkbox]") ? e.closest("label")! : e).getBoundingClientRect() }))
       .filter(({ box }) => box.width < 44 || box.height < 44)
       .map(({ name, box }) => `${name} ${Math.round(box.width)}x${Math.round(box.height)}`),
   );
