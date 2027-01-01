@@ -7,6 +7,7 @@ export const PREVIEW_PORT = 4173;
 
 export default defineConfig({
   testDir: "e2e",
+  workers: 1, // the spec files share the mock API port
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL: "http://127.0.0.1:5173", ...devices["Pixel 7"] },

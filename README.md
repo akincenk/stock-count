@@ -52,7 +52,7 @@ npm run test:e2e  # browser smoke test (first time: npx playwright install chrom
 npm run build     # type check and production build
 ```
 
-The smoke test starts a small mock of Warehouse-inventory-api on port 18080 (`e2e/mock-api.ts`), runs the Vite dev server against it, counts a few codes on a phone-sized screen, finishes the count and checks the `PUT` requests and the `X-API-Key` header that reached the mock. The offline test (`e2e/offline.spec.ts`) builds the app, serves it with `vite preview` on port 4173, checks that Chromium finds nothing missing for install, then reloads with the network off and keeps counting, and checks that no `/api` response is in the cache.
+The smoke test starts a small mock of Warehouse-inventory-api on port 18080 (`e2e/mock-api.ts`), runs the Vite dev server against it, counts a few codes on a phone-sized screen, finishes the count and checks the `PUT` requests and the `X-API-Key` header that reached the mock. The offline test (`e2e/offline.spec.ts`) builds the app, serves it with `vite preview` on port 4173, checks that Chromium finds nothing missing for install, then reloads with the network off and keeps counting, and checks that no `/api` response is in the cache. The accessibility test (`e2e/a11y.spec.ts`) runs axe-core on each state of the page, checks that every control is at least 44 by 44 pixels, and that the keyboard focus and the status messages follow Remove, Retry and Drop.
 
 See [ROADMAP.md](ROADMAP.md) for planned work and [CONTRIBUTING.md](CONTRIBUTING.md) for how to send a change.
 
