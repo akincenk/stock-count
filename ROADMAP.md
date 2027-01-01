@@ -10,7 +10,7 @@ Planned work after the first version. Estimates are rough. Each item has a GitHu
 | 4 | Show the expected `on_hand` next to the count and highlight differences before finishing | 2 h |
 | 5 | Count review screen: list differences, allow a recount of single lines, then confirm | 3 h |
 | 6 | Create a missing inventory row from the app (`POST /inventory`) when a SKU has none, after confirmation | 2 h |
-| 7 | Feedback on scan: short vibration and sound, with a setting to turn them off | 1 h |
+| 7 | Feedback on scan: short vibration and sound, with a setting to turn them off (done) | 1 h |
 | 8 | Torch toggle and camera picker for phones with several back cameras | 2 h |
 | 9 | Export the current count and the queue as CSV for counts done without a server | 1.5 h |
 | 10 | HTTPS dev setup for testing on a phone (local certificate through `@vitejs/plugin-basic-ssl` or a documented tunnel) | 1 h |
