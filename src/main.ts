@@ -40,13 +40,20 @@ function renderCount(): void {
     input.setAttribute("aria-label", `Quantity for ${code}`);
     input.addEventListener("change", () => {
       const n = parseQuantity(input.value);
-      if (n !== null) session.set(code, n);
-      else input.value = String(session.counts.get(code));
+      if (n !== null) {
+        session.set(code, n);
+        return;
+      }
+      input.value = String(session.counts.get(code));
+      $("scan-status").textContent = `Quantity for ${code} must be a whole number, still ${input.value}.`;
     });
     const del = el("button", "Remove");
+    del.setAttribute("aria-label", `Remove ${code}`);
     del.addEventListener("click", () => {
       session.delete(code);
       renderCount();
+      $("scan-status").textContent = `${code} removed from the count.`;
+      $("count-h").focus(); // the pressed button is gone; without this the focus falls back to the page top
     });
     const qtyCell = document.createElement("td");
     qtyCell.append(input);
@@ -64,11 +71,18 @@ function renderQueue(): void {
     const li = el("li", `${c.code}: ${c.qty} (${new Date(c.countedAt).toLocaleString()})`);
     if (c.error) {
       li.append(el("span", ` rejected: ${c.error} `, "warn"));
-      for (const [label, fn] of [["Retry", () => queue.retry(c.id)], ["Drop", () => queue.remove(c.id)]] as const) {
+      const actions = [
+        ["Retry", () => queue.retry(c.id), "will be sent with the next sync."],
+        ["Drop", () => queue.remove(c.id), "dropped."],
+      ] as const;
+      for (const [label, fn, done] of actions) {
         const b = el("button", label);
+        b.setAttribute("aria-label", `${label} ${c.code}`);
         b.addEventListener("click", () => {
           fn();
           renderQueue();
+          $("sync-status").textContent = `${c.code} ${done}`;
+          $("queue-h").focus();
         });
         li.append(b);
       }
@@ -163,7 +177,10 @@ $("camera").addEventListener("click", async () => {
 });
 
 $("finish").addEventListener("click", () => {
-  if (session.counts.size === 0) return;
+  if (session.counts.size === 0) {
+    $("sync-status").textContent = "Nothing counted yet.";
+    return;
+  }
   if (!confirm(`Queue ${session.counts.size} counted SKU(s) for sync and start a new count?`)) return;
   const n = session.counts.size;
   queue.add(session.counts);

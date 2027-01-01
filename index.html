@@ -40,16 +40,16 @@
       </section>
 
       <section aria-labelledby="count-h">
-        <h2 id="count-h">Current count</h2>
+        <h2 id="count-h" tabindex="-1">Current count</h2>
         <table>
-          <thead><tr><th>Code</th><th>Item</th><th>Qty</th><th></th></tr></thead>
+          <thead><tr><th>Code</th><th>Item</th><th>Qty</th><th>Remove</th></tr></thead>
           <tbody id="count-rows"></tbody>
         </table>
         <button id="finish" type="button">Finish count</button>
       </section>
 
       <section aria-labelledby="queue-h">
-        <h2 id="queue-h">Waiting to sync</h2>
+        <h2 id="queue-h" tabindex="-1">Waiting to sync</h2>
         <ul id="queue"></ul>
         <button id="sync" type="button">Sync now</button>
         <p id="sync-status" role="status"></p>

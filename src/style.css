@@ -4,7 +4,8 @@ main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
 h1 { font-size: 1.4rem; }
 h2 { font-size: 1.1rem; margin-top: 1.5rem; }
 label { display: block; margin: 0.5rem 0; }
-input { font: inherit; padding: 0.5rem; width: 100%; }
+input { font: inherit; padding: 0.5rem; width: 100%; min-height: 44px; }
+summary { padding: 0.6rem 0; min-height: 44px; }
 td input { width: 4rem; }
 button { font: inherit; padding: 0.6rem 1rem; min-height: 44px; margin: 0.25rem 0; }
 td button { padding: 0.6rem 0.5rem; }

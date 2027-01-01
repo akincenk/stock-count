@@ -17,6 +17,6 @@ Planned work after the first version. Estimates are rough. Each item has a GitHu
 | 11 | Example deployment: Caddyfile and docker-compose that serve `dist/` and proxy `/api` to Warehouse-inventory-api on one origin | 2 h |
 | 12 | Sync status in the header (pending count, last success time) and a retry with backoff while the app is open | 2 h |
 | 13 | Keyboard-wedge scanner support: detect fast key bursts ending in Enter as one scan, outside the input field too | 2 h |
-| 14 | Accessibility pass: focus order, live region wording, contrast, larger touch targets in the table | 1.5 h |
+| 14 | Accessibility pass: focus order, live region wording, contrast, larger touch targets in the table (done) | 1.5 h |
 
 Total: about 28 hours.
