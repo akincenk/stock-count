@@ -1,5 +1,6 @@
 import { loadCatalog, type Catalog, type Settings } from "./api";
 import { CountSession, normalizeCode, parseQuantity } from "./count";
+import { feedbackOn, scanFeedback, setFeedback, unlockSound } from "./feedback";
 import { CountQueue } from "./queue";
 import { startScanner } from "./scanner";
 import { registerServiceWorker } from "./sw-update";
@@ -91,17 +92,19 @@ function renderQueue(): void {
   }
 }
 
-function add(raw: string): void {
+/** Count one unit; returns false if the code was refused. */
+function add(raw: string): boolean {
   const code = normalizeCode(raw);
   if (!code) {
     // No maxlength on the input: a cut code could match another SKU (#21), so say why instead.
     const n = raw.trim().length;
     $("scan-status").textContent = n ? `Code is longer than 64 characters (${n}), not counted.` : "Empty code, not counted.";
-    return;
+    return false;
   }
   const qty = session.add(code);
   $("scan-status").textContent = `${code}: ${qty}`;
   renderCount();
+  return true;
 }
 
 async function refreshCatalog(): Promise<void> {
@@ -166,14 +169,24 @@ $("camera").addEventListener("click", async () => {
     button.textContent = "Start camera";
     return;
   }
+  unlockSound();
   try {
     video.hidden = false;
-    stopCamera = await startScanner(video, add);
+    stopCamera = await startScanner(video, (code) => {
+      if (add(code)) scanFeedback();
+    });
     button.textContent = "Stop camera";
   } catch (e) {
     video.hidden = true;
     $("scan-status").textContent = `Camera not available: ${(e as Error).message}. Type codes instead.`;
   }
+});
+
+const feedback = $<HTMLInputElement>("feedback");
+feedback.checked = feedbackOn();
+feedback.addEventListener("change", () => {
+  setFeedback(feedback.checked);
+  unlockSound();
 });
 
 $("finish").addEventListener("click", () => {

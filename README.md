@@ -11,7 +11,7 @@ Small warehouses or stock rooms that already run Warehouse-inventory-api and wan
 
 ## How it works
 
-- **Scanning**: uses the browser's `BarcodeDetector` when available. Otherwise it loads [ZXing](https://github.com/zxing-js/browser) (only then, so the main bundle stays small). The same barcode held in front of the camera is counted once; take it away or scan another one to count again.
+- **Scanning**: uses the browser's `BarcodeDetector` when available. Otherwise it loads [ZXing](https://github.com/zxing-js/browser) (only then, so the main bundle stays small). The same barcode held in front of the camera is counted once; take it away or scan another one to count again. Each counted scan gives a short tone and, where the browser supports it, a vibration; the switch under the camera button turns both off.
 - **Codes**: 1 to 64 characters, the limit of the API. A longer scan or typed code is refused with a message and not counted; it is never cut to 64 characters, because the shorter code could belong to another item.
 - **Count in progress**: kept in `localStorage`, so a reload or a locked phone does not lose it. Quantities can be edited by hand.
 - **Sync**: each finished count becomes `PUT /api/v1/inventory/{id}` with `{"on_hand": <counted>}`. A count replaces the stored quantity; it does not add to it.
